@@ -85,6 +85,16 @@ input[type="search"]::placeholder { color: #5d6b7c; }
 .tab:hover { color: var(--text); border-color: #37455a; }
 .tab[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #20160a; }
 
+/* ---- stats ---- */
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; }
+.stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.6rem 0.7rem; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0;
+}
+.stat b { font-size: 1.05rem; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; color: var(--text); }
+.stat:first-child b { color: #56d364; }
+.stat span { font-size: 0.7rem; color: var(--dim); line-height: 1.35; }
+
 /* ---- board ---- */
 main { padding-top: 1rem; }
 .scroller { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
@@ -119,6 +129,15 @@ table.board caption {
 .strike { color: #6b7887; text-decoration: line-through; }
 .off { color: var(--green); font-weight: 700; }
 .evid { max-width: 34ch; min-width: 20ch; }
+.evtext { display: block; font-size: 0.78rem; color: #b6c2d0; }
+.evmeta { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.2rem; }
+.src {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--blue); border: 1px solid rgba(88,166,255,0.3); background: rgba(88,166,255,0.1);
+  border-radius: 4px; padding: 0.05rem 0.3rem;
+}
+.save { font-size: 0.68rem; color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+.save.zero { color: var(--dim); }
 td.blue { color: var(--blue); }
 .when { color: var(--blue); font-size: 0.78rem; }
 
@@ -224,7 +243,13 @@ dialog::backdrop { background: rgba(3,6,10,0.72); backdrop-filter: blur(2px); }
   .board td:nth-child(8) { grid-column: 2; text-align: right; font-size: 0.75rem; }
   .board td:nth-child(9) { grid-column: 1 / -1; }        /* why: keep it, it is the point */
   .board td:nth-child(10) { grid-column: 1 / -1; }
-  .board td.evid { font-size: 0.76rem; }
+  /* phone: the stats become one sideways strip, so the deals start near the top of the screen */
+  .stats { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.15rem; scrollbar-width: none; }
+  .stats::-webkit-scrollbar { display: none; }
+  .stat { flex: 0 0 auto; min-width: 0; padding: 0.45rem 0.6rem; }
+  .stat b { font-size: 0.92rem; }
+  .stat span { font-size: 0.64rem; white-space: nowrap; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .board td.evid { font-size: 0.76rem; margin-top: 0.15rem; }
   .board .go { display: block; text-align: center; padding: 0.5rem; }
   table.board { font-size: 0.85rem; }
   dialog { padding: 0.9rem 0.9rem 1.1rem; }

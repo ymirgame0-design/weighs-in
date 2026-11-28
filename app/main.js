@@ -1,6 +1,9 @@
-import { DEALS, SOURCES, CHECKED_AT } from './data.js';
 import { verdict, peers, byWorth } from './verdict.js';
 import { storeLink, isSearchLink } from './links.js';
+
+// The deals are the bulk of the site, so they are not in the first load: this module paints the shell, then calls
+// for them. That keeps the first load to the code that draws, and the board appears one tick later.
+const { DEALS, SOURCES, CHECKED_AT } = await import('./data.js');
 
 // Every deal gets one verdict, computed once at load against the whole board.
 const ALL = DEALS.map((deal) => ({ ...deal, verdict: verdict(deal, DEALS), peers: peers(deal, DEALS) }));
@@ -81,9 +84,35 @@ function rowHtml(r, i) {
     <td class="num">${r.verdict.off ? `<span class="off">-${r.verdict.off}%</span>` : '<span class="under">none</span>'}</td>
     <td>${gradeChip(r.verdict.grade)}</td>
     <td class="num when">${checkedOn(r)}</td>
-    <td class="evid under">${r.verdict.evidence}</td>
+    <td class="evid">${evidenceCell(r)}</td>
     <td>${buyCell(r)}</td>
   </tr>`;
+}
+
+// The three numbers a shopper wants before reading a single row: what survived a second look, what the best
+// markdown on the board is, and what the whole board adds up to in savings.
+function statsHtml() {
+  const proved = ROWS.filter((r) => r.verdict.grade === 'record' || r.verdict.grade === 'strong');
+  const calls = ROWS.filter((r) => r.verdict.grade === 'routine' || r.verdict.grade === 'inflated');
+  const best = ROWS.reduce((top, r) => (r.verdict.off > top.verdict.off ? r : top), ROWS[0]);
+  const total = ROWS.reduce((sum, r) => sum + Math.max(0, r.was - r.price), 0);
+  const multi = ROWS.filter((r) => r.peers.length).length;
+  return `<div class="stats">
+    <div class="stat"><b>${proved.length}</b><span>markdowns that hold up</span></div>
+    <div class="stat"><b>${calls.length}</b><span>called a routine or doubtful sale</span></div>
+    <div class="stat"><b>${best.verdict.off}%</b><span>deepest cut, ${best.product}</span></div>
+    <div class="stat"><b>${money(total)}</b><span>off the usual price, all told</span></div>
+    <div class="stat"><b>${multi}</b><span>products a second store also prices</span></div>
+  </div>`;
+}
+
+// The evidence cell: the verdict's own sentence, plus the two facts a shopper can act on without opening the row,
+// which source showed this price and how many dollars are actually gone.
+function evidenceCell(r) {
+  const src = SOURCES.find((s) => s.id === r.source);
+  const saved = Math.max(0, r.was - r.price);
+  return `<span class="evtext">${r.verdict.evidence}</span>
+    <span class="evmeta"><span class="src">${src ? src.short : r.source}</span>${saved ? `<span class="save">save ${money(saved)}</span>` : '<span class="save zero">no markdown</span>'}</span>`;
 }
 
 function boardHtml(rows) {
@@ -148,7 +177,7 @@ function detailHtml(r) {
 
 function draw() {
   const rows = filtered();
-  document.getElementById('board').innerHTML = boardHtml(rows);
+  document.getElementById('board').innerHTML = statsHtml() + boardHtml(rows);
   document.getElementById('tally').textContent = `${rows.length} of ${ROWS.length}`;
   document.querySelectorAll('[data-grade]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.grade === state.grade)));
   document.querySelectorAll('.board th button').forEach((b) => {

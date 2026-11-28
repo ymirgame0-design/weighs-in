@@ -5,16 +5,17 @@
 // each ad's own "was" price. `listRaised` marks a deal whose usual price the source itself says went up this year,
 // which is the difference between a real markdown and a discount off an invented one.
 //
-// Prices were read on CHECKED_AT from the five sources in SOURCES; `source` on each deal names the one that showed it.
+// Prices were read on CHECKED_AT from the five sources in SOURCES; `source` on each deal names the one that showed it,
+// and `short` is that source's name as it fits in a table cell.
 
 export const CHECKED_AT = '2026-11-28T14:05:00Z';
 
 export const SOURCES = [
-  { id: 'cnet', name: 'CNET live Black Friday blog', date: '2026-11-27', url: 'https://www.cnet.com/news-live/black-friday-deals-live-blog-2026-11-27/' },
-  { id: 'yahoo', name: 'Yahoo Shopping roundup', date: '2026-11-24', url: 'https://shopping.yahoo.com/deals/articles/best-black-friday-2026-deals-202329157.html' },
-  { id: 'adscan', name: 'store ad roundup (TechResearch)', date: '2026-11-27', url: 'https://techresearchonline.com/news/black-friday-sales-amazon-walmart-best-buy-target/' },
-  { id: 'strategist', name: 'The Strategist, Walmart deals', date: '2026-11-25', url: 'https://nymag.com/strategist/article/best-walmart-black-friday-cyber-monday-deals-2026.html' },
-  { id: 'nbc', name: 'NBC News Select, Walmart deals', date: '2026-11-26', url: 'https://www.nbcnews.com/select/shopping/walmart-black-friday-deals-2026-rcna611473' },
+  { id: 'cnet', short: 'CNET', name: 'CNET live Black Friday blog', date: '2026-11-27', url: 'https://www.cnet.com/news-live/black-friday-deals-live-blog-2026-11-27/' },
+  { id: 'yahoo', short: 'Yahoo', name: 'Yahoo Shopping roundup', date: '2026-11-24', url: 'https://shopping.yahoo.com/deals/articles/best-black-friday-2026-deals-202329157.html' },
+  { id: 'adscan', short: 'TechResearch', name: 'store ad roundup (TechResearch)', date: '2026-11-27', url: 'https://techresearchonline.com/news/black-friday-sales-amazon-walmart-best-buy-target/' },
+  { id: 'strategist', short: 'Strategist', name: 'The Strategist, Walmart deals', date: '2026-11-25', url: 'https://nymag.com/strategist/article/best-walmart-black-friday-cyber-monday-deals-2026.html' },
+  { id: 'nbc', short: 'NBC', name: 'NBC News Select, Walmart deals', date: '2026-11-26', url: 'https://www.nbcnews.com/select/shopping/walmart-black-friday-deals-2026-rcna611473' },
 ];
 
 export const DEALS = [
