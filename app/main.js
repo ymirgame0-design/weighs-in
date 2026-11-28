@@ -23,15 +23,18 @@ const GRADES = {
 
 const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
-const state = { q: '', store: '', grade: '', sort: 'worth', dir: 1, open: null };
+const state = { q: '', store: '', category: '', minOff: 0, grade: '', sort: 'worth', dir: 1, open: null };
 
 const storeList = [...new Set(ROWS.map((r) => r.store))].sort();
+const categoryList = [...new Set(ROWS.map((r) => r.category))].sort();
 const gradeList = ['record', 'strong', 'fair', 'routine', 'inflated'].filter((g) => ROWS.some((r) => r.verdict.grade === g));
 
 function filtered() {
   const q = state.q.trim().toLowerCase();
   const rows = ROWS.filter((r) => {
     if (state.store && r.store !== state.store) return false;
+    if (state.category && r.category !== state.category) return false;
+    if (state.minOff && r.verdict.off < state.minOff) return false;
     if (state.grade && r.verdict.grade !== state.grade) return false;
     if (q && !(r.product.toLowerCase().includes(q) || r.store.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))) return false;
     return true;
@@ -54,6 +57,12 @@ function checkedOn(r) {
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const [, month, day] = CHECKED_AT.slice(0, 10).split('-');
   return `${Number(day)} ${months[Number(month) - 1]}`;
+}
+
+// The date the source published the price this deal came from, so the check time is the agent's read, not the source's.
+function sourceDate(r) {
+  const src = SOURCES.find((s) => s.id === r.source);
+  return src ? src.date.slice(8) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(src.date.slice(5, 7)) - 1] : 'an undated page';
 }
 
 function buyCell(r) {
@@ -84,7 +93,7 @@ function boardHtml(rows) {
       <button class="primary" data-clear>Clear filters</button></div>`;
   }
   return `<div class="scroller"><table class="board">
-    <caption>${rows.length} of ${ROWS.length} deals, ranked by whether the markdown holds up</caption>
+    <caption>${rows.length} of ${ROWS.length} products, ranked by whether the markdown holds up. ${DEALS.length} listings from ${storeList.length} stores were folded to the cheapest store per product.</caption>
     <thead><tr>
       <th class="rank">#</th>
       <th><button data-sort="product">Deal<span class="caret"></span></button></th>
@@ -119,7 +128,7 @@ function detailHtml(r) {
         <div><dt>Off</dt><dd>${r.verdict.off}%</dd></div>
         <div class="total"><dt>Verdict</dt><dd>${GRADES[r.verdict.grade].label}</dd></div>
       </div>
-      <p class="under">${GRADES[r.verdict.grade].blurb}. Price read ${CHECKED_AT.slice(0, 16).replace('T', ' ')} UTC.</p>
+      <p class="under">${GRADES[r.verdict.grade].blurb}. Checked ${checkedOn(r)}: this price was read from the source below at ${CHECKED_AT.slice(11, 16)} UTC, from a page it published ${sourceDate(r)}.</p>
       ${href ? `<p><a class="cta" href="${href}" target="_blank" rel="noopener">${isSearchLink(r) ? `Search ${r.product} at ${r.store}` : `Open ${r.store}`}</a></p>
         <p class="under">Links to ${r.store}'s own search for this product: the deals sources named the store and the price, not a product page address, so no product page is invented here.</p>` : ''}
     </div>
@@ -140,7 +149,7 @@ function detailHtml(r) {
 function draw() {
   const rows = filtered();
   document.getElementById('board').innerHTML = boardHtml(rows);
-  document.getElementById('tally').textContent = `${rows.length} / ${ROWS.length}`;
+  document.getElementById('tally').textContent = `${rows.length} of ${ROWS.length}`;
   document.querySelectorAll('[data-grade]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.grade === state.grade)));
   document.querySelectorAll('.board th button').forEach((b) => {
     const on = b.dataset.sort === state.sort;
@@ -161,11 +170,15 @@ function openDetail(id) {
 function boot() {
   document.getElementById('store').innerHTML =
     `<option value="">All stores</option>${storeList.map((s) => `<option value="${s}">${s}</option>`).join('')}`;
+  document.getElementById('category').innerHTML =
+    `<option value="">All categories</option>${categoryList.map((c) => `<option value="${c}">${c}</option>`).join('')}`;
   document.getElementById('grades').innerHTML = gradeList
     .map((g) => `<button class="tab" data-grade="${g}">${GRADES[g].label}</button>`).join('');
 
   document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; draw(); });
   document.getElementById('store').addEventListener('change', (e) => { state.store = e.target.value; draw(); });
+  document.getElementById('category').addEventListener('change', (e) => { state.category = e.target.value; draw(); });
+  document.getElementById('minOff').addEventListener('change', (e) => { state.minOff = Number(e.target.value); draw(); });
   document.getElementById('grades').addEventListener('click', (e) => {
     const b = e.target.closest('[data-grade]');
     if (!b) return;
@@ -182,9 +195,11 @@ function boot() {
       return;
     }
     if (e.target.closest('[data-clear]')) {
-      state.q = ''; state.store = ''; state.grade = '';
+      state.q = ''; state.store = ''; state.category = ''; state.minOff = 0; state.grade = '';
       document.getElementById('q').value = '';
       document.getElementById('store').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('minOff').value = '0';
       draw();
       return;
     }
@@ -197,7 +212,7 @@ function boot() {
   });
 
   document.getElementById('sources').innerHTML =
-    `${DEALS.length} deals from ${SOURCES.length} sources, prices read ${CHECKED_AT.slice(0, 10)}`;
+    `${DEALS.length} listings from ${SOURCES.length} sources, read ${CHECKED_AT.slice(0, 10)}`;
   draw();
 }
 

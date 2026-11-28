@@ -41,8 +41,22 @@
       <span class="label">Store</span>
       <select id="store"></select>
     </label>
+    <label class="field">
+      <span class="label">Category</span>
+      <select id="category"></select>
+    </label>
+    <label class="field">
+      <span class="label">Discount</span>
+      <select id="minOff">
+        <option value="0">Any discount</option>
+        <option value="20">20% or more</option>
+        <option value="30">30% or more</option>
+        <option value="40">40% or more</option>
+        <option value="50">50% or more</option>
+      </select>
+    </label>
     <div class="field grow">
-      <span class="label">Verdict <em id="tally">0 / 0</em></span>
+      <span class="label">Verdict <em id="tally">0 of 0</em></span>
       <div id="grades" class="tabs" role="group" aria-label="Filter by verdict"></div>
     </div>
   </div>
